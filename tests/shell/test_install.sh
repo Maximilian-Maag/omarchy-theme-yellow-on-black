@@ -101,5 +101,73 @@ else
   ok "an empty backgrounds/ aborts the install (no dangling '*' link)"
 fi
 
+# ── uninstall: a round trip takes back exactly what install added ────────────
+# The install is reversible: `--uninstall` removes the links it made and nothing
+# else. A real file or a foreign link living where a theme link would be is left
+# untouched, and the user's own files in the themes dir survive.
+printf 'uninstall\n'
+
+RT="$(mktemp -d)"
+HOME="$RT"; export HOME
+XDG_CONFIG_HOME="$RT/.config"; export XDG_CONFIG_HOME
+THEMES="$XDG_CONFIG_HOME/omarchy/themes"
+RTDEST="$THEMES/yellow-on-black"
+# A file of the user's own, sitting beside our slug in the themes dir.
+mkdir -p "$THEMES"
+printf 'precious\n' > "$THEMES/user-note.txt"
+user_before="$(sha256sum "$THEMES/user-note.txt" | cut -d' ' -f1)"
+
+if bash "$INSTALL" >/dev/null 2>&1; then ok "round-trip: install exits 0"; else bad "round-trip install failed"; fi
+# Foreign occupants placed where the uninstall must look but not touch.
+printf 'keep me\n' > "$RTDEST/foreign.conf"
+ln -s /bin/true "$RTDEST/foreign.link"
+
+if bash "$INSTALL" --uninstall >/dev/null 2>&1; then ok "uninstall exits 0"; else bad "uninstall exited non-zero"; fi
+
+left=0
+for name in colors.toml icons.theme preview.png preview-unlock.png unlock.png; do
+  [[ -e "$RTDEST/$name" ]] && left=1
+done
+[[ -e "$RTDEST/backgrounds/0-amber-glow.png" ]] && left=1
+(( left == 0 )) && ok "every link the install made is gone" || bad "an installed link was left behind"
+
+if [[ -f "$RTDEST/foreign.conf" ]]; then ok "a foreign file in the theme dir is left alone"; else bad "a foreign file was removed"; fi
+if [[ -L "$RTDEST/foreign.link" ]]; then ok "a foreign link in the theme dir is left alone"; else bad "a foreign link was removed"; fi
+if [[ "$(sha256sum "$THEMES/user-note.txt" | cut -d' ' -f1)" == "$user_before" ]]; then
+  ok "the user's own file beside the theme survived"
+else
+  bad "the uninstall reached a file that was not ours"
+fi
+# The directory we own is kept while a foreign occupant remains in it.
+if [[ -e "$RTDEST/foreign.conf" && -e "$RTDEST/foreign.link" ]]; then
+  ok "the theme dir is kept while a foreign file remains"
+else
+  bad "the theme dir or a foreign file was removed"
+fi
+
+# A clean install/uninstall pair takes the whole directory back out.
+CLEAN="$(mktemp -d)"
+HOME="$CLEAN" XDG_CONFIG_HOME="$CLEAN/.config" bash "$INSTALL" >/dev/null 2>&1
+HOME="$CLEAN" XDG_CONFIG_HOME="$CLEAN/.config" bash "$INSTALL" --uninstall >/dev/null 2>&1
+if [[ ! -e "$CLEAN/.config/omarchy/themes/yellow-on-black" ]]; then
+  ok "a clean uninstall removes the emptied theme dir"
+else
+  bad "the emptied theme dir was left behind"
+fi
+
+# A foreign link at one of OUR names is refused; uninstall still succeeds.
+rm -rf "$THEMES"
+mkdir -p "$RTDEST"
+ln -s /bin/true "$RTDEST/colors.toml"
+out="$(bash "$INSTALL" --uninstall 2>&1)"; code=$?
+(( code == 0 )) && ok "uninstall exits 0 with a foreign link at a theme name" || bad "uninstall failed on a foreign link"
+if [[ -L "$RTDEST/colors.toml" ]]; then ok "a foreign link at colors.toml is left alone"; else bad "a foreign link was removed"; fi
+case "$out" in *"left alone"*) ok "and the reason is reported";; *) bad "no reason given";; esac
+
+# Uninstalling when nothing is installed is not an error.
+rm -rf "$THEMES"
+bash "$INSTALL" --uninstall >/dev/null 2>&1
+(( $? == 0 )) && ok "uninstalling nothing exits 0" || bad "uninstalling nothing failed"
+
 echo
 if (( fail == 0 )); then echo "shell: all $pass passed"; exit 0; else echo "shell: $fail failed"; exit 1; fi
