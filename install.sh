@@ -15,7 +15,7 @@ DEST="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/themes/yellow-on-black"
 
 # Refuse to half-install. A file this theme ships but cannot link renders the
 # boot fallback for whatever is missing — far harder to notice than a failure.
-for name in colors.toml icons.theme preview.png unlock.png; do
+for name in colors.toml icons.theme preview.png preview-unlock.png unlock.png; do
   if [[ ! -f "$SRC/$name" ]]; then
     echo "yellow-on-black: missing $name in $SRC" >&2
     exit 1
@@ -38,7 +38,7 @@ fi
 rm -rf "$DEST"
 mkdir -p "$DEST/backgrounds"
 
-for name in colors.toml icons.theme preview.png unlock.png; do
+for name in colors.toml icons.theme preview.png preview-unlock.png unlock.png; do
   ln -s "$SRC/$name" "$DEST/$name"
 done
 for background in "${backgrounds[@]}"; do

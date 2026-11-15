@@ -124,5 +124,18 @@ class BackgroundAssetTests(unittest.TestCase):
         self.assertTrue(list(BACKGROUNDS.glob("*.png")), "no background image shipped")
 
 
+class PlymouthPreviewTests(unittest.TestCase):
+    """bin/omarchy-plymouth-list offers a theme to the Plymouth/unlock picker only
+    when it ships preview-unlock.png, so all 22 stock themes ship one. Without it
+    this theme is silently missing from `omarchy plymouth list`."""
+
+    def test_a_plymouth_preview_ships(self):
+        preview = ROOT / "preview-unlock.png"
+        self.assertTrue(preview.is_file(), "preview-unlock.png is missing")
+        with preview.open("rb") as fh:
+            self.assertEqual(fh.read(8), b"\x89PNG\r\n\x1a\n",
+                             "preview-unlock.png is not a PNG")
+
+
 if __name__ == "__main__":
     unittest.main()

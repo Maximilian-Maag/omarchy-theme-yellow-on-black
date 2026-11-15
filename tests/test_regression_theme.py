@@ -61,7 +61,8 @@ class InstallerCoverageTests(unittest.TestCase):
         # a shipped-but-not-installed file renders the fallback, so catch the case
         # where an asset is added to the repo but install.sh never installs it
         script = INSTALL.read_text()
-        for asset in ("colors.toml", "icons.theme", "backgrounds", "preview.png", "unlock.png"):
+        for asset in ("colors.toml", "icons.theme", "backgrounds", "preview.png",
+                      "preview-unlock.png", "unlock.png"):
             self.assertIn(asset, script, "%s is shipped but the installer ignores it" % asset)
 
     def test_the_installer_links_rather_than_copies(self):
@@ -74,7 +75,8 @@ class InstallerCoverageTests(unittest.TestCase):
         self.assertIn("ln -s", script, "the installer must symlink the theme into place")
 
     def test_every_promised_asset_exists(self):
-        for asset in ("colors.toml", "icons.theme", "install.sh", "preview.png", "unlock.png"):
+        for asset in ("colors.toml", "icons.theme", "install.sh", "preview.png",
+                      "preview-unlock.png", "unlock.png"):
             self.assertTrue((ROOT / asset).is_file(), asset)
 
 

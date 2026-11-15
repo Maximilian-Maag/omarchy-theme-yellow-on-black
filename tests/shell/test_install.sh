@@ -14,7 +14,7 @@ bad() { echo "  FAIL: $*"; fail=$((fail+1)); }
 extract() {
   local sbx="$1"
   mkdir -p "$sbx/backgrounds"
-  cp "$INSTALL" "$ROOT/colors.toml" "$ROOT/icons.theme" "$ROOT/preview.png" "$ROOT/unlock.png" "$sbx/"
+  cp "$INSTALL" "$ROOT/colors.toml" "$ROOT/icons.theme" "$ROOT/preview.png" "$ROOT/preview-unlock.png" "$ROOT/unlock.png" "$sbx/"
   cp "$ROOT"/backgrounds/* "$sbx/backgrounds/"
 }
 
@@ -28,7 +28,7 @@ DEST="$XDG_CONFIG_HOME/omarchy/themes/yellow-on-black"
 
 if bash "$INSTALL" >/dev/null 2>&1; then ok "install exits 0"; else bad "install exited non-zero"; fi
 
-for name in colors.toml icons.theme preview.png unlock.png; do
+for name in colors.toml icons.theme preview.png preview-unlock.png unlock.png; do
   if [[ -L "$DEST/$name" && "$(readlink -f "$DEST/$name")" == "$(readlink -f "$ROOT/$name")" ]]; then
     ok "$name is a symlink to the source"
   else
