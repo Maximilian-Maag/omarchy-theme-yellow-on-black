@@ -84,5 +84,22 @@ else
   ok "a missing asset aborts the install"
 fi
 
+# 7. backgrounds/ is part of what the theme ships: an empty one must FAIL rather than
+#    run the link loop with its pattern left literal and create a DANGLING `*` link,
+#    exiting 0 with no usable background (the silent half-theme the guard prevents).
+SBX2="$(mktemp -d)"
+extract "$SBX2"
+rm -f "$SBX2"/backgrounds/*
+HOME="$(mktemp -d)"; export HOME
+XDG_CONFIG_HOME="$HOME/.config"; export XDG_CONFIG_HOME
+DEST2="$XDG_CONFIG_HOME/omarchy/themes/yellow-on-black"
+if bash "$SBX2/install.sh" >/dev/null 2>&1; then
+  bad "install succeeded with an empty backgrounds/ (half install)"
+elif [[ -e "$DEST2/backgrounds/*" ]]; then
+  bad "install left a literal '*' background link behind"
+else
+  ok "an empty backgrounds/ aborts the install (no dangling '*' link)"
+fi
+
 echo
 if (( fail == 0 )); then echo "shell: all $pass passed"; exit 0; else echo "shell: $fail failed"; exit 1; fi
