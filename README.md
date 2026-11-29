@@ -20,6 +20,11 @@ per-app code.
 | active border | `rgba(ffcc00ff) rgba(ffaa00ff) 45deg` |
 | red / yellow / green / cyan / blue / magenta | amber–gold ramp |
 
+## Requirements
+
+- Omarchy (any version that applies a theme from `~/.config/omarchy/themes/`).
+- No root: the install is a set of symlinks in your own config.
+
 ## Install
 
 ```bash
@@ -83,6 +88,16 @@ make check     # the same without the mutation pass
   re-install (the staleness this repo exists to avoid), it refuses a half-install
   when an asset is missing, and it is the single mutation target (the only code a
   theme ships).
+
+## Uninstall
+
+```bash
+omarchy theme set "<another theme>"    # move off it first
+bash install.sh --uninstall
+```
+
+Removes only the symlinks that point into this checkout. A real file at any of those
+paths is left alone, so a theme you wrote yourself under the same name survives.
 
 ## Licence
 
